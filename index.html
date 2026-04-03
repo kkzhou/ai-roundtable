@@ -1,0 +1,1128 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scale=no">
+<title>AI圆桌派</title>
+<meta name="description" content="AI圆桌讨论 - 三个AI角色围绕话题展开精彩对谈">
+<!-- WeChat sharing meta -->
+<meta property="og:title" content="AI圆桌派">
+<meta property="og:description" content="三个AI角色的精彩圆桌讨论">
+<meta property="og:type" content="website">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<style>
+:root {
+  --bg: #0f0f1a;
+  --surface: #1a1a2e;
+  --surface2: #252542;
+  --accent: #e94560;
+  --accent2: #0f3460;
+  --accent3: #533483;
+  --text: #eee;
+  --text-dim: #999;
+  --host-color: #e94560;
+  --guest1-color: #00d2ff;
+  --guest2-color: #ffd700;
+  --radius: 12px;
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+body {
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  min-height: 100vh;
+  overflow-x: hidden;
+}
+
+/* ===== Header ===== */
+.header {
+  text-align: center;
+  padding: 40px 20px 20px;
+  background: linear-gradient(135deg, var(--accent3) 0%, var(--accent2) 50%, var(--bg) 100%);
+  position: relative;
+  overflow: hidden;
+}
+.header::before {
+  content: '';
+  position: absolute;
+  top: -50%;
+  left: -50%;
+  width: 200%;
+  height: 200%;
+  background: radial-gradient(circle at 30% 50%, rgba(233,69,96,0.1) 0%, transparent 50%),
+              radial-gradient(circle at 70% 50%, rgba(0,210,255,0.1) 0%, transparent 50%);
+  animation: float 8s ease-in-out infinite;
+}
+@keyframes float {
+  0%, 100% { transform: translate(0, 0); }
+  50% { transform: translate(-20px, 10px); }
+}
+.header h1 {
+  font-size: 28px;
+  font-weight: 800;
+  letter-spacing: 2px;
+  position: relative;
+  z-index: 1;
+}
+.header h1 span { color: var(--accent); }
+.header p {
+  color: var(--text-dim);
+  margin-top: 8px;
+  font-size: 14px;
+  position: relative;
+  z-index: 1;
+}
+
+/* ===== Container ===== */
+.container {
+  max-width: 680px;
+  margin: 0 auto;
+  padding: 0 16px 100px;
+}
+
+/* ===== Sections ===== */
+.section {
+  margin-top: 24px;
+}
+.section-title {
+  font-size: 16px;
+  font-weight: 700;
+  margin-bottom: 12px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.section-title .icon { font-size: 20px; }
+
+/* ===== Role Cards ===== */
+.role-card {
+  background: var(--surface);
+  border-radius: var(--radius);
+  padding: 16px;
+  margin-bottom: 12px;
+  border-left: 4px solid;
+  transition: transform 0.2s;
+}
+.role-card:active { transform: scale(0.98); }
+.role-card.host { border-left-color: var(--host-color); }
+.role-card.guest1 { border-left-color: var(--guest1-color); }
+.role-card.guest2 { border-left-color: var(--guest2-color); }
+
+.role-header {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 12px;
+}
+.role-avatar {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 20px;
+  flex-shrink: 0;
+}
+.host .role-avatar { background: rgba(233,69,96,0.2); }
+.guest1 .role-avatar { background: rgba(0,210,255,0.2); }
+.guest2 .role-avatar { background: rgba(255,215,0,0.2); }
+
+.role-label {
+  font-size: 13px;
+  font-weight: 600;
+  opacity: 0.7;
+}
+
+.form-group {
+  margin-bottom: 10px;
+}
+.form-group label {
+  display: block;
+  font-size: 12px;
+  color: var(--text-dim);
+  margin-bottom: 4px;
+}
+.form-group input,
+.form-group textarea,
+.form-group select {
+  width: 100%;
+  background: var(--surface2);
+  border: 1px solid rgba(255,255,255,0.08);
+  border-radius: 8px;
+  padding: 10px 12px;
+  color: var(--text);
+  font-size: 14px;
+  outline: none;
+  transition: border-color 0.2s;
+}
+.form-group input:focus,
+.form-group textarea:focus,
+.form-group select:focus {
+  border-color: rgba(255,255,255,0.25);
+}
+.form-group textarea {
+  resize: vertical;
+  min-height: 60px;
+}
+.form-group select {
+  appearance: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' fill='%23999' viewBox='0 0 16 16'%3E%3Cpath d='M8 11L3 6h10z'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 12px center;
+  padding-right: 32px;
+}
+
+/* ===== Style Tags ===== */
+.style-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 6px;
+}
+.style-tag {
+  padding: 4px 12px;
+  border-radius: 20px;
+  font-size: 12px;
+  border: 1px solid rgba(255,255,255,0.15);
+  cursor: pointer;
+  transition: all 0.2s;
+  user-select: none;
+  background: transparent;
+  color: var(--text-dim);
+}
+.style-tag.selected {
+  border-color: transparent;
+  color: #fff;
+}
+.host .style-tag.selected { background: var(--host-color); }
+.guest1 .style-tag.selected { background: var(--guest1-color); color: #000; }
+.guest2 .style-tag.selected { background: var(--guest2-color); color: #000; }
+
+/* ===== Topic Input ===== */
+.topic-card {
+  background: linear-gradient(135deg, var(--surface) 0%, var(--surface2) 100%);
+  border-radius: var(--radius);
+  padding: 20px;
+  border: 1px solid rgba(255,255,255,0.05);
+}
+.topic-card textarea {
+  min-height: 80px;
+  font-size: 15px;
+}
+
+/* ===== Settings ===== */
+.settings-row {
+  display: flex;
+  gap: 12px;
+}
+.settings-row .form-group { flex: 1; }
+
+/* ===== Generate Button ===== */
+.generate-btn {
+  width: 100%;
+  padding: 16px;
+  border: none;
+  border-radius: var(--radius);
+  background: linear-gradient(135deg, var(--accent) 0%, var(--accent3) 100%);
+  color: #fff;
+  font-size: 16px;
+  font-weight: 700;
+  cursor: pointer;
+  margin-top: 24px;
+  transition: all 0.3s;
+  position: relative;
+  overflow: hidden;
+}
+.generate-btn:hover { transform: translateY(-1px); box-shadow: 0 8px 24px rgba(233,69,96,0.3); }
+.generate-btn:active { transform: scale(0.98); }
+.generate-btn:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+  transform: none;
+  box-shadow: none;
+}
+.generate-btn .loading {
+  display: none;
+}
+.generate-btn.loading-state .label { display: none; }
+.generate-btn.loading-state .loading { display: inline; }
+
+/* ===== Progress ===== */
+.progress-section {
+  display: none;
+  margin-top: 20px;
+}
+.progress-section.visible { display: block; }
+.progress-bar-wrap {
+  background: var(--surface);
+  border-radius: 20px;
+  height: 6px;
+  overflow: hidden;
+  margin-bottom: 8px;
+}
+.progress-bar {
+  height: 100%;
+  background: linear-gradient(90deg, var(--accent), var(--accent3));
+  border-radius: 20px;
+  width: 0%;
+  transition: width 0.5s ease;
+}
+.progress-text {
+  font-size: 12px;
+  color: var(--text-dim);
+  text-align: center;
+}
+
+/* ===== Discussion Output ===== */
+.discussion-section {
+  display: none;
+  margin-top: 30px;
+}
+.discussion-section.visible { display: block; }
+
+.discussion-header {
+  text-align: center;
+  margin-bottom: 20px;
+}
+.discussion-header h2 {
+  font-size: 20px;
+  font-weight: 800;
+  margin-bottom: 4px;
+}
+.discussion-header .meta {
+  font-size: 12px;
+  color: var(--text-dim);
+}
+
+.chat-bubble {
+  display: flex;
+  gap: 10px;
+  margin-bottom: 16px;
+  animation: fadeIn 0.4s ease;
+}
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+.chat-avatar {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 16px;
+  flex-shrink: 0;
+  margin-top: 4px;
+}
+.chat-content {
+  flex: 1;
+  min-width: 0;
+}
+.chat-name {
+  font-size: 13px;
+  font-weight: 600;
+  margin-bottom: 4px;
+}
+.chat-text {
+  background: var(--surface);
+  border-radius: 2px 12px 12px 12px;
+  padding: 12px 14px;
+  font-size: 14px;
+  line-height: 1.7;
+  color: rgba(255,255,255,0.9);
+}
+.chat-bubble.host-bubble .chat-avatar { background: rgba(233,69,96,0.2); }
+.chat-bubble.host-bubble .chat-name { color: var(--host-color); }
+.chat-bubble.guest1-bubble .chat-avatar { background: rgba(0,210,255,0.2); }
+.chat-bubble.guest1-bubble .chat-name { color: var(--guest1-color); }
+.chat-bubble.guest2-bubble .chat-avatar { background: rgba(255,215,0,0.2); }
+.chat-bubble.guest2-bubble .chat-name { color: var(--guest2-color); }
+
+/* ===== Stats Bar ===== */
+.stats-bar {
+  display: flex;
+  justify-content: center;
+  gap: 24px;
+  padding: 16px;
+  background: var(--surface);
+  border-radius: var(--radius);
+  margin-bottom: 20px;
+}
+.stat-item { text-align: center; }
+.stat-value {
+  font-size: 20px;
+  font-weight: 800;
+}
+.stat-label {
+  font-size: 11px;
+  color: var(--text-dim);
+  margin-top: 2px;
+}
+
+/* ===== Action Buttons ===== */
+.action-buttons {
+  display: flex;
+  gap: 10px;
+  margin-top: 16px;
+}
+.action-btn {
+  flex: 1;
+  padding: 12px;
+  border: 1px solid rgba(255,255,255,0.15);
+  border-radius: 8px;
+  background: var(--surface);
+  color: var(--text);
+  font-size: 13px;
+  cursor: pointer;
+  text-align: center;
+  transition: all 0.2s;
+}
+.action-btn:active { transform: scale(0.96); }
+.action-btn.primary {
+  background: var(--accent);
+  border-color: var(--accent);
+  font-weight: 600;
+}
+
+/* ===== API Key Modal ===== */
+.modal-overlay {
+  display: none;
+  position: fixed;
+  top: 0; left: 0; right: 0; bottom: 0;
+  background: rgba(0,0,0,0.7);
+  z-index: 100;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+}
+.modal-overlay.visible { display: flex; }
+.modal {
+  background: var(--surface);
+  border-radius: var(--radius);
+  padding: 24px;
+  max-width: 400px;
+  width: 100%;
+}
+.modal h3 { margin-bottom: 12px; }
+.modal p { font-size: 13px; color: var(--text-dim); margin-bottom: 16px; line-height: 1.6; }
+.modal-buttons {
+  display: flex;
+  gap: 10px;
+  margin-top: 16px;
+}
+.modal-buttons button {
+  flex: 1;
+  padding: 10px;
+  border-radius: 8px;
+  border: none;
+  font-size: 14px;
+  cursor: pointer;
+}
+.modal-buttons .cancel {
+  background: var(--surface2);
+  color: var(--text);
+}
+.modal-buttons .confirm {
+  background: var(--accent);
+  color: #fff;
+  font-weight: 600;
+}
+
+/* ===== Presets ===== */
+.preset-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 12px;
+}
+.preset-chip {
+  padding: 6px 14px;
+  border-radius: 20px;
+  font-size: 12px;
+  background: var(--surface2);
+  border: 1px solid rgba(255,255,255,0.08);
+  cursor: pointer;
+  transition: all 0.2s;
+  color: var(--text-dim);
+}
+.preset-chip:active { transform: scale(0.95); }
+.preset-chip.selected {
+  background: var(--accent3);
+  border-color: var(--accent3);
+  color: #fff;
+}
+
+/* ===== Responsive ===== */
+@media (max-width: 380px) {
+  .settings-row { flex-direction: column; gap: 0; }
+  .stats-bar { gap: 16px; }
+}
+
+/* ===== Scrollbar ===== */
+::-webkit-scrollbar { width: 4px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.1); border-radius: 4px; }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <h1>🎙️ AI<span>圆桌派</span></h1>
+  <p>三个AI角色 · 一个话题 · 一场精彩对谈</p>
+</div>
+
+<div class="container">
+
+  <!-- API Key Section -->
+  <div class="section">
+    <div class="section-title"><span class="icon">🔑</span> API 设置</div>
+    <div class="form-group">
+      <label>OpenRouter API Key</label>
+      <input type="password" id="apiKey" placeholder="sk-or-v1-..." value="">
+      <div style="font-size:11px;color:var(--text-dim);margin-top:4px;">
+        从 <a href="https://openrouter.ai/keys" target="_blank" style="color:var(--guest1-color);">openrouter.ai/keys</a> 获取，支持多种模型
+      </div>
+    </div>
+    <div class="settings-row">
+      <div class="form-group">
+        <label>对话模型</label>
+        <select id="model">
+          <option value="anthropic/claude-sonnet-4">Claude Sonnet 4</option>
+          <option value="anthropic/claude-3.5-sonnet">Claude 3.5 Sonnet</option>
+          <option value="openai/gpt-4o">GPT-4o</option>
+          <option value="openai/gpt-4o-mini">GPT-4o Mini (便宜)</option>
+          <option value="google/gemini-2.0-flash-001">Gemini 2.0 Flash</option>
+          <option value="deepseek/deepseek-chat">DeepSeek V3 (便宜)</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>讨论轮数</label>
+        <select id="rounds">
+          <option value="8">8轮 (~15分钟)</option>
+          <option value="12" selected>12轮 (~25分钟)</option>
+          <option value="15">15轮 (~30分钟)</option>
+          <option value="20">20轮 (~40分钟)</option>
+        </select>
+      </div>
+    </div>
+  </div>
+
+  <!-- Presets -->
+  <div class="section">
+    <div class="section-title"><span class="icon">⚡</span> 快速预设</div>
+    <div class="preset-chips">
+      <div class="preset-chip" onclick="applyPreset('tech')">🖥️ 科技辩论</div>
+      <div class="preset-chip" onclick="applyPreset('life')">🧘 生活哲学</div>
+      <div class="preset-chip" onclick="applyPreset('funny')">😂 脱口秀风</div>
+      <div class="preset-chip" onclick="applyPreset('business')">💼 商业观察</div>
+      <div class="preset-chip" onclick="applyPreset('culture')">🎬 文化评论</div>
+    </div>
+  </div>
+
+  <!-- Role Setup -->
+  <div class="section">
+    <div class="section-title"><span class="icon">🎭</span> 角色设定</div>
+
+    <!-- Host -->
+    <div class="role-card host" id="hostCard">
+      <div class="role-header">
+        <div class="role-avatar">🎙️</div>
+        <div>
+          <div class="role-label">主持人</div>
+          <div style="font-size:11px;color:var(--text-dim);">控制话题节奏，引导讨论方向</div>
+        </div>
+      </div>
+      <div class="form-group">
+        <label>名字</label>
+        <input type="text" id="hostName" placeholder="例：老王" value="老王">
+      </div>
+      <div class="form-group">
+        <label>身份设定</label>
+        <input type="text" id="hostRole" placeholder="例：资深媒体人、脱口秀主持" value="资深媒体人，幽默风趣的谈话节目主持人">
+      </div>
+      <div class="form-group">
+        <label>说话风格</label>
+        <div class="style-tags">
+          <span class="style-tag selected" data-style="幽默">😄 幽默</span>
+          <span class="style-tag" data-style="犀利">🔪 犀利</span>
+          <span class="style-tag selected" data-style="引导力强">🧭 引导力强</span>
+          <span class="style-tag" data-style="接地气">🌾 接地气</span>
+          <span class="style-tag" data-style="知识渊博">📚 知识渊博</span>
+          <span class="style-tag" data-style="毒舌">💀 毒舌</span>
+        </div>
+      </div>
+      <div class="form-group">
+        <label>补充描述（可选）</label>
+        <textarea id="hostExtra" placeholder="更多关于这个角色的描述..."></textarea>
+      </div>
+    </div>
+
+    <!-- Guest 1 -->
+    <div class="role-card guest1" id="guest1Card">
+      <div class="role-header">
+        <div class="role-avatar">💡</div>
+        <div>
+          <div class="role-label">嘉宾 A</div>
+          <div style="font-size:11px;color:var(--text-dim);">话题参与者，有独特观点</div>
+        </div>
+      </div>
+      <div class="form-group">
+        <label>名字</label>
+        <input type="text" id="guest1Name" placeholder="例：小李" value="小李">
+      </div>
+      <div class="form-group">
+        <label>身份设定</label>
+        <input type="text" id="guest1Role" placeholder="例：互联网创业者、技术极客" value="互联网创业者，技术极客，什么都敢说">
+      </div>
+      <div class="form-group">
+        <label>说话风格</label>
+        <div class="style-tags">
+          <span class="style-tag" data-style="幽默">😄 幽默</span>
+          <span class="style-tag selected" data-style="犀利">🔪 犀利</span>
+          <span class="style-tag" data-style="专业">🎓 专业</span>
+          <span class="style-tag selected" data-style="接地气">🌾 接地气</span>
+          <span class="style-tag" data-style="理性">🧠 理性</span>
+          <span class="style-tag" data-style="暴躁">🔥 暴躁</span>
+        </div>
+      </div>
+      <div class="form-group">
+        <label>补充描述（可选）</label>
+        <textarea id="guest1Extra" placeholder="更多关于这个角色的描述..."></textarea>
+      </div>
+    </div>
+
+    <!-- Guest 2 -->
+    <div class="role-card guest2" id="guest2Card">
+      <div class="role-header">
+        <div class="role-avatar">🎯</div>
+        <div>
+          <div class="role-label">嘉宾 B</div>
+          <div style="font-size:11px;color:var(--text-dim);">话题参与者，提供不同视角</div>
+        </div>
+      </div>
+      <div class="form-group">
+        <label>名字</label>
+        <input type="text" id="guest2Name" placeholder="例：张姐" value="张姐">
+      </div>
+      <div class="form-group">
+        <label>身份设定</label>
+        <input type="text" id="guest2Role" placeholder="例：大学教授、心理学专家" value="大学教授，社会学研究者，冷静理性">
+      </div>
+      <div class="form-group">
+        <label>说话风格</label>
+        <div class="style-tags">
+          <span class="style-tag" data-style="幽默">😄 幽默</span>
+          <span class="style-tag" data-style="犀利">🔪 犀利</span>
+          <span class="style-tag selected" data-style="专业">🎓 专业</span>
+          <span class="style-tag" data-style="温和">🕊️ 温和</span>
+          <span class="style-tag selected" data-style="理性">🧠 理性</span>
+          <span class="style-tag" data-style="感性">💗 感性</span>
+        </div>
+      </div>
+      <div class="form-group">
+        <label>补充描述（可选）</label>
+        <textarea id="guest2Extra" placeholder="更多关于这个角色的描述..."></textarea>
+      </div>
+    </div>
+  </div>
+
+  <!-- Topic -->
+  <div class="section">
+    <div class="section-title"><span class="icon">💬</span> 讨论主题</div>
+    <div class="topic-card">
+      <div class="form-group">
+        <textarea id="topic" placeholder="输入一个话题，比如：&#10;• AI会取代程序员吗？&#10;• 年轻人该不该躺平？&#10;• 短视频正在毁掉我们的注意力"></textarea>
+      </div>
+    </div>
+  </div>
+
+  <!-- Generate -->
+  <button class="generate-btn" id="generateBtn" onclick="startDiscussion()">
+    <span class="label">🎬 开始圆桌讨论</span>
+    <span class="loading">⏳ 生成中...</span>
+  </button>
+
+  <!-- Progress -->
+  <div class="progress-section" id="progressSection">
+    <div class="progress-bar-wrap">
+      <div class="progress-bar" id="progressBar"></div>
+    </div>
+    <div class="progress-text" id="progressText">准备中...</div>
+  </div>
+
+  <!-- Discussion Output -->
+  <div class="discussion-section" id="discussionSection">
+    <div class="discussion-header">
+      <h2 id="discussionTitle">—</h2>
+      <div class="meta" id="discussionMeta"></div>
+    </div>
+
+    <div class="stats-bar" id="statsBar">
+      <div class="stat-item">
+        <div class="stat-value" id="statRounds">0</div>
+        <div class="stat-label">讨论轮数</div>
+      </div>
+      <div class="stat-item">
+        <div class="stat-value" id="statChars">0</div>
+        <div class="stat-label">总字数</div>
+      </div>
+      <div class="stat-item">
+        <div class="stat-value" id="statDuration">0</div>
+        <div class="stat-label">预估时长(分)</div>
+      </div>
+    </div>
+
+    <div id="chatContainer"></div>
+
+    <div class="action-buttons">
+      <button class="action-btn" onclick="copyText()">📋 复制全文</button>
+      <button class="action-btn" onclick="exportMarkdown()">📄 导出文稿</button>
+      <button class="action-btn primary" onclick="continueDiscussion()">➕ 继续聊</button>
+    </div>
+  </div>
+
+</div>
+
+<!-- API Key Modal -->
+<div class="modal-overlay" id="apiModal">
+  <div class="modal">
+    <h3>🔑 需要 API Key</h3>
+    <p>这个工具需要 OpenRouter API Key 来调用 AI 模型生成对话。<br><br>
+    访问 <a href="https://openrouter.ai/keys" target="_blank" style="color:var(--guest1-color);">openrouter.ai/keys</a> 免费注册并创建 Key。</p>
+    <div class="modal-buttons">
+      <button class="cancel" onclick="closeModal()">我知道了</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ===== State =====
+let discussionHistory = [];
+let isGenerating = false;
+let currentRoles = {};
+
+// ===== Style Tags =====
+document.querySelectorAll('.style-tag').forEach(tag => {
+  tag.addEventListener('click', () => tag.classList.toggle('selected'));
+});
+
+// ===== Presets =====
+const presets = {
+  tech: {
+    host: { name: '老王', role: '资深科技媒体人，主持过上百场科技论坛', styles: ['幽默', '引导力强'], extra: '喜欢用类比解释复杂概念' },
+    guest1: { name: '码哥', role: '硅谷资深工程师，开源社区活跃贡献者', styles: ['专业', '犀利'], extra: '经常用代码思维分析社会问题' },
+    guest2: { name: '苏教授', role: '计算机系教授，AI伦理研究学者', styles: ['理性', '专业'], extra: '关注技术对社会的深层影响' },
+    topic: 'AI会取代程序员吗？未来5年编程这个职业会发生什么变化？'
+  },
+  life: {
+    host: { name: '晓峰', role: '生活方式博主，前心理咨询师', styles: ['幽默', '接地气'], extra: '擅长把深奥的道理讲得很接地气' },
+    guest1: { name: '阿杰', role: '35岁大厂离职创业者，经历过人生起伏', styles: ['接地气', '暴躁'], extra: '说话直来直去，不爱绕弯子' },
+    guest2: { name: '林老师', role: '佛学文化研究者，生活极简主义践行者', styles: ['温和', '感性'], extra: '看问题总是很通透，让人豁然开朗' },
+    topic: '年轻人到底该拼命奋斗还是学会躺平？什么才是真正的幸福？'
+  },
+  funny: {
+    host: { name: '大锤', role: '脱口秀厂牌创始人，毒舌段子手', styles: ['幽默', '毒舌'], extra: '每句话都有梗，擅长突然上价值' },
+    guest1: { name: '二狗', role: '相声演员跨界脱口秀，传统文化段子王', styles: ['幽默', '接地气'], extra: '经常冒出古诗词和成语来讲段子' },
+    guest2: { name: '小美', role: '职场吐槽博主，00后打工人代言人', styles: ['犀利', '暴躁'], extra: '吐槽一针见血但很可爱' },
+    topic: '为什么上班如上坟？聊聊那些让人窒息的职场瞬间'
+  },
+  business: {
+    host: { name: '老陈', role: '财经记者，采访过上百位企业家', styles: ['犀利', '引导力强'], extra: '问题总能问到点上' },
+    guest1: { name: '张总', role: '连续创业者，做过3家上市公司顾问', styles: ['犀利', '理性'], extra: '用数据说话，看不上画大饼' },
+    guest2: { name: '刘博', role: '投资人，管理50亿基金，清华MBA', styles: ['专业', '理性'], extra: '思维很结构化，喜欢用框架分析问题' },
+    topic: '2026年最值得关注的创业方向是什么？普通人还有机会吗？'
+  },
+  culture: {
+    host: { name: '阿文', role: '文化评论人，播客主理人', styles: ['幽默', '知识渊博'], extra: '能从流行文化聊到哲学' },
+    guest1: { name: '小鱼', role: '影视行业从业者，剧本杀资深玩家', styles: ['感性', '犀利'], extra: '从情感角度分析作品，经常被自己感动' },
+    guest2: { name: '老赵', role: '社会学教授，B站知识区UP主', styles: ['专业', '幽默'], extra: '学术梗信手拈来' },
+    topic: '短视频正在毁掉我们的注意力吗？深度内容还有未来吗？'
+  }
+};
+
+function applyPreset(key) {
+  const p = presets[key];
+  document.querySelectorAll('.preset-chip').forEach(c => c.classList.remove('selected'));
+  event.target.classList.add('selected');
+
+  // Host
+  document.getElementById('hostName').value = p.host.name;
+  document.getElementById('hostRole').value = p.host.role;
+  document.getElementById('hostExtra').value = p.host.extra;
+  setStyles('hostCard', p.host.styles);
+
+  // Guest 1
+  document.getElementById('guest1Name').value = p.guest1.name;
+  document.getElementById('guest1Role').value = p.guest1.role;
+  document.getElementById('guest1Extra').value = p.guest1.extra;
+  setStyles('guest1Card', p.guest1.styles);
+
+  // Guest 2
+  document.getElementById('guest2Name').value = p.guest2.name;
+  document.getElementById('guest2Role').value = p.guest2.role;
+  document.getElementById('guest2Extra').value = p.guest2.extra;
+  setStyles('guest2Card', p.guest2.styles);
+
+  // Topic
+  document.getElementById('topic').value = p.topic;
+}
+
+function setStyles(cardId, selectedStyles) {
+  const card = document.getElementById(cardId);
+  card.querySelectorAll('.style-tag').forEach(tag => {
+    tag.classList.toggle('selected', selectedStyles.includes(tag.dataset.style));
+  });
+}
+
+function getSelectedStyles(cardId) {
+  const card = document.getElementById(cardId);
+  return Array.from(card.querySelectorAll('.style-tag.selected')).map(t => t.dataset.style);
+}
+
+// ===== Load saved API key =====
+const savedKey = localStorage.getItem('openrouter_api_key');
+if (savedKey) document.getElementById('apiKey').value = savedKey;
+const savedModel = localStorage.getItem('openrouter_model');
+if (savedModel) document.getElementById('model').value = savedModel;
+
+// ===== Main Logic =====
+function collectRoles() {
+  return {
+    host: {
+      name: document.getElementById('hostName').value || '主持人',
+      role: document.getElementById('hostRole').value || '谈话节目主持人',
+      styles: getSelectedStyles('hostCard'),
+      extra: document.getElementById('hostExtra').value,
+      emoji: '🎙️',
+      type: 'host'
+    },
+    guest1: {
+      name: document.getElementById('guest1Name').value || '嘉宾A',
+      role: document.getElementById('guest1Role').value || '行业专家',
+      styles: getSelectedStyles('guest1Card'),
+      extra: document.getElementById('guest1Extra').value,
+      emoji: '💡',
+      type: 'guest1'
+    },
+    guest2: {
+      name: document.getElementById('guest2Name').value || '嘉宾B',
+      role: document.getElementById('guest2Role').value || '资深观察者',
+      styles: getSelectedStyles('guest2Card'),
+      extra: document.getElementById('guest2Extra').value,
+      emoji: '🎯',
+      type: 'guest2'
+    }
+  };
+}
+
+function buildSystemPrompt(roles, topic) {
+  return `你是一个圆桌讨论节目的编剧和导演。你需要模拟三个角色之间的自然对话。
+
+## 角色设定
+
+### 主持人：${roles.host.name}
+- 身份：${roles.host.role}
+- 说话风格：${roles.host.styles.join('、')}
+${roles.host.extra ? '- 特点：' + roles.host.extra : ''}
+- 职责：开场引入话题，控制讨论节奏，在话题跑偏时拉回来，适时总结和追问，保持讨论有深度又有趣
+
+### 嘉宾A：${roles.guest1.name}
+- 身份：${roles.guest1.role}
+- 说话风格：${roles.guest1.styles.join('、')}
+${roles.guest1.extra ? '- 特点：' + roles.guest1.extra : ''}
+
+### 嘉宾B：${roles.guest2.name}
+- 身份：${roles.guest2.role}
+- 说话风格：${roles.guest2.styles.join('、')}
+${roles.guest2.extra ? '- 特点：' + roles.guest2.extra : ''}
+
+## 讨论主题
+${topic}
+
+## 输出规则
+
+1. **格式**：每条发言用 [角色名] 开头，一条消息就是一个人说的一段话
+2. **自然感**：对话要像真人聊天，有打断、接话、反驳、开玩笑、说到兴奋处语气变快等
+3. **节奏控制**：
+   - 主持人负责开场（不要太正式，像老朋友聊天）
+   - 每个人发言100-300字左右，像真人说话的长度
+   - 有时候一个人说得长一些（被话题触动了），有时候就一两句话接茬
+   - 适时有碰撞和争论，但不要变成吵架
+4. **内容深度**：不要泛泛而谈，要有干货、有案例、有洞察
+5. **口语化**：用口语，不要书面语。可以用"哎""你说的对""等等等等""行吧""确实""我跟你说"这类口语词
+6. **不要**：不要加旁白、不要加动作描述、不要加括号说明。只要对话文本。
+
+## 每轮输出
+每次请输出3-5条连续的发言（一轮讨论），保持对话的连贯性。不要一次输出太多。`;
+}
+
+async function callAPI(messages) {
+  const apiKey = document.getElementById('apiKey').value.trim();
+  const model = document.getElementById('model').value;
+
+  localStorage.setItem('openrouter_api_key', apiKey);
+  localStorage.setItem('openrouter_model', model);
+
+  const response = await fetch('https://openrouter.ai/api/v1/chat/completions', {
+    method: 'POST',
+    headers: {
+      'Authorization': `Bearer ${apiKey}`,
+      'Content-Type': 'application/json',
+      'HTTP-Referer': window.location.href,
+      'X-Title': 'AI圆桌派'
+    },
+    body: JSON.stringify({
+      model: model,
+      messages: messages,
+      temperature: 0.85,
+      max_tokens: 2000,
+      top_p: 0.95,
+    })
+  });
+
+  if (!response.ok) {
+    const err = await response.json().catch(() => ({}));
+    throw new Error(err.error?.message || `API错误: ${response.status}`);
+  }
+
+  const data = await response.json();
+  return data.choices[0].message.content;
+}
+
+function parseBubbles(text, roles) {
+  const lines = text.split('\n').filter(l => l.trim());
+  const bubbles = [];
+  let current = null;
+
+  const roleMap = {};
+  roleMap[roles.host.name] = { type: 'host', emoji: roles.host.emoji, name: roles.host.name };
+  roleMap[roles.guest1.name] = { type: 'guest1', emoji: roles.guest1.emoji, name: roles.guest1.name };
+  roleMap[roles.guest2.name] = { type: 'guest2', emoji: roles.guest2.emoji, name: roles.guest2.name };
+
+  for (const line of lines) {
+    const match = line.match(/^\[(.+?)\][：:]\s*(.*)/);
+    if (match) {
+      if (current) bubbles.push(current);
+      const speaker = match[1];
+      const info = roleMap[speaker] || { type: 'host', emoji: '🗣️', name: speaker };
+      current = { ...info, text: match[2] };
+    } else if (current) {
+      current.text += '\n' + line;
+    }
+  }
+  if (current) bubbles.push(current);
+  return bubbles;
+}
+
+function renderBubble(bubble) {
+  const div = document.createElement('div');
+  div.className = `chat-bubble ${bubble.type}-bubble`;
+  div.innerHTML = `
+    <div class="chat-avatar">${bubble.emoji}</div>
+    <div class="chat-content">
+      <div class="chat-name">${bubble.name}</div>
+      <div class="chat-text">${bubble.text}</div>
+    </div>
+  `;
+  return div;
+}
+
+function updateStats() {
+  const container = document.getElementById('chatContainer');
+  const allText = container.innerText;
+  const charCount = allText.replace(/\s/g, '').length;
+  const rounds = container.querySelectorAll('.chat-bubble').length;
+  // ~250 chars per minute for Chinese speech
+  const duration = Math.round(charCount / 250);
+
+  document.getElementById('statRounds').textContent = rounds;
+  document.getElementById('statChars').textContent = charCount.toLocaleString();
+  document.getElementById('statDuration').textContent = duration;
+}
+
+async function startDiscussion() {
+  const apiKey = document.getElementById('apiKey').value.trim();
+  if (!apiKey) {
+    document.getElementById('apiModal').classList.add('visible');
+    return;
+  }
+
+  const topic = document.getElementById('topic').value.trim();
+  if (!topic) {
+    alert('请输入讨论主题');
+    return;
+  }
+
+  if (isGenerating) return;
+  isGenerating = true;
+
+  const btn = document.getElementById('generateBtn');
+  btn.classList.add('loading-state');
+  btn.disabled = true;
+
+  const progressSection = document.getElementById('progressSection');
+  progressSection.classList.add('visible');
+
+  const discussionSection = document.getElementById('discussionSection');
+  const chatContainer = document.getElementById('chatContainer');
+  chatContainer.innerHTML = '';
+  discussionSection.classList.remove('visible');
+
+  currentRoles = collectRoles();
+  const systemPrompt = buildSystemPrompt(currentRoles, topic);
+  const totalRounds = parseInt(document.getElementById('rounds').value);
+
+  discussionHistory = [
+    { role: 'system', content: systemPrompt }
+  ];
+
+  try {
+    for (let round = 1; round <= totalRounds; round++) {
+      const progress = Math.round((round / totalRounds) * 100);
+      document.getElementById('progressBar').style.width = progress + '%';
+      document.getElementById('progressText').textContent = 
+        `第 ${round}/${totalRounds} 轮讨论中... ${round === 1 ? '（第一轮可能稍慢）' : ''}`;
+
+      let userMsg;
+      if (round === 1) {
+        userMsg = '请开始第一轮讨论。主持人先开场引入话题，然后嘉宾们开始讨论。';
+      } else if (round === totalRounds) {
+        userMsg = '这是最后一轮了，请主持人做一个精彩的总结收尾，每位嘉宾也做最后的发言。';
+      } else if (round === Math.ceil(totalRounds / 2)) {
+        userMsg = '讨论进行到一半了。可以适当深入或者换一个角度讨论这个话题。保持有趣和有深度。';
+      } else {
+        userMsg = '继续讨论，保持自然的对话节奏。可以有争论、追问、举例子、讲段子等。';
+      }
+
+      discussionHistory.push({ role: 'user', content: userMsg });
+
+      const response = await callAPI(discussionHistory);
+      discussionHistory.push({ role: 'assistant', content: response });
+
+      // Show results
+      if (!discussionSection.classList.contains('visible')) {
+        discussionSection.classList.add('visible');
+        document.getElementById('discussionTitle').textContent = topic;
+        document.getElementById('discussionMeta').textContent = 
+          `${currentRoles.host.name} × ${currentRoles.guest1.name} × ${currentRoles.guest2.name}`;
+      }
+
+      const bubbles = parseBubbles(response, currentRoles);
+      for (const bubble of bubbles) {
+        const el = renderBubble(bubble);
+        chatContainer.appendChild(el);
+        el.scrollIntoView({ behavior: 'smooth', block: 'end' });
+        await sleep(100);
+      }
+      updateStats();
+
+      // Small delay between rounds
+      if (round < totalRounds) await sleep(500);
+    }
+
+    document.getElementById('progressText').textContent = '✅ 讨论完成！';
+  } catch (err) {
+    alert('生成出错: ' + err.message);
+    document.getElementById('progressText').textContent = '❌ ' + err.message;
+  } finally {
+    isGenerating = false;
+    btn.classList.remove('loading-state');
+    btn.disabled = false;
+  }
+}
+
+async function continueDiscussion() {
+  if (isGenerating || discussionHistory.length < 2) return;
+  isGenerating = true;
+
+  const btn = event.target;
+  btn.textContent = '⏳ 生成中...';
+  btn.disabled = true;
+
+  try {
+    discussionHistory.push({ 
+      role: 'user', 
+      content: '继续讨论，深入这个话题或者引入新的角度。保持精彩的对话节奏。' 
+    });
+
+    const response = await callAPI(discussionHistory);
+    discussionHistory.push({ role: 'assistant', content: response });
+
+    const container = document.getElementById('chatContainer');
+    const bubbles = parseBubbles(response, currentRoles);
+    for (const bubble of bubbles) {
+      const el = renderBubble(bubble);
+      container.appendChild(el);
+      el.scrollIntoView({ behavior: 'smooth', block: 'end' });
+      await sleep(100);
+    }
+    updateStats();
+  } catch (err) {
+    alert('生成出错: ' + err.message);
+  } finally {
+    isGenerating = false;
+    btn.textContent = '➕ 继续聊';
+    btn.disabled = false;
+  }
+}
+
+function copyText() {
+  const container = document.getElementById('chatContainer');
+  const bubbles = container.querySelectorAll('.chat-bubble');
+  let text = `# ${document.getElementById('discussionTitle').textContent}\n\n`;
+  bubbles.forEach(b => {
+    const name = b.querySelector('.chat-name').textContent;
+    const content = b.querySelector('.chat-text').textContent;
+    text += `【${name}】${content}\n\n`;
+  });
+  navigator.clipboard.writeText(text).then(() => {
+    const btn = event.target;
+    btn.textContent = '✅ 已复制';
+    setTimeout(() => btn.textContent = '📋 复制全文', 2000);
+  });
+}
+
+function exportMarkdown() {
+  const container = document.getElementById('chatContainer');
+  const bubbles = container.querySelectorAll('.chat-bubble');
+  const title = document.getElementById('discussionTitle').textContent;
+  const meta = document.getElementById('discussionMeta').textContent;
+  
+  let md = `# ${title}\n\n`;
+  md += `> ${meta}\n\n---\n\n`;
+  
+  bubbles.forEach(b => {
+    const name = b.querySelector('.chat-name').textContent;
+    const content = b.querySelector('.chat-text').textContent;
+    md += `**${name}：** ${content}\n\n`;
+  });
+
+  const blob = new Blob([md], { type: 'text/markdown' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = `圆桌讨论-${title.slice(0, 20)}.md`;
+  a.click();
+  URL.revokeObjectURL(url);
+}
+
+function closeModal() {
+  document.getElementById('apiModal').classList.remove('visible');
+}
+
+function sleep(ms) {
+  return new Promise(resolve => setTimeout(resolve, ms));
+}
+
+// Save API key on change
+document.getElementById('apiKey').addEventListener('change', function() {
+  localStorage.setItem('openrouter_api_key', this.value.trim());
+});
+</script>
+
+</body>
+</html>
